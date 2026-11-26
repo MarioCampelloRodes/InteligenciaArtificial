@@ -6,6 +6,7 @@ public class CombatState : State
 {
     public NavMeshAgent agent;
     public Transform target;
+    public EnemyShoot shoot;
 
     public float attackRange = 6;
     public float timeToAttack = 0.5f;
@@ -38,6 +39,11 @@ public class CombatState : State
         //Mirar hacia el objetivo
         LookAtPlayer(targetDir);
 
+        if(shoot.currentAmmo <= 0)
+        {
+            return TransitionType.OutOfCombat;
+        }
+
         return TransitionType.None;
     }
 
@@ -51,7 +57,7 @@ public class CombatState : State
         if(Time.time >= attackTimer)
         {
             attackTimer = Time.time + timeToAttack;
-            Debug.Log("PIUM PIUM");
+            shoot.ShootAtTarget(target);
         }
     }
 

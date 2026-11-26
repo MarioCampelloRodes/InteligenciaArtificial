@@ -7,6 +7,7 @@ public class EnemyShooter : MonoBehaviour
     [SerializeField] private CombatState combat;
     [SerializeField] private AlertState alert;
     [SerializeField] private FindCoverState findCover;
+    [SerializeField] private RecoveringState recovering;
 
     private StateMachine stateMachine;
 
@@ -26,7 +27,12 @@ public class EnemyShooter : MonoBehaviour
         stateMachine.AddTransition(alert, combat, TransitionType.PlayerDetected);
         //ALERT --> PATROL
         stateMachine.AddTransition(alert, patrol, TransitionType.PlayerLost);
-
+        //FINDCOVER --> RECOVERING
+        stateMachine.AddTransition(findCover, recovering, TransitionType.BehindCover);
+        //RECOVERING --> COMBAT
+        stateMachine.AddTransition(recovering, combat, TransitionType.Timeout);
+        //COMBAT --> FIND COVER
+        stateMachine.AddTransition(combat, findCover, TransitionType.OutOfCombat);
     }
 
     // Update is called once per frame
