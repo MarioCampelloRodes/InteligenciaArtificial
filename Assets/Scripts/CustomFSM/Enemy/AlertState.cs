@@ -13,6 +13,12 @@ public class AlertState : State
     public LayerMask detectionLayers;
     public NavMeshAgent agent;
 
+    //Capas para los obstáculos que tapan la visión
+    public LayerMask obstacleLayers;
+
+    //Para ajustar el rayo que comprueba obstáculos
+    public Vector3 eyePositionOffset;
+
     private Transform player;
 
     public override void OnEnter()
@@ -36,7 +42,11 @@ public class AlertState : State
         //Comprobar si el jugador está en su rango de visión
         if (dotProduct > Mathf.Cos(visionAngle * 0.5f * Mathf.Deg2Rad))
         {
-            return TransitionType.PlayerDetected;
+            //Una vez el jugador entra en su cono de visión, comprueba si puede verlo directamente
+            if (IsTargetOnSight(dirToTarget))
+            {
+                return TransitionType.PlayerDetected;
+            }
         }
         
         //Si llega a la posición donde vio al objetivo pero no lo detecta
@@ -50,5 +60,13 @@ public class AlertState : State
     public override void OnExit()
     {
 
+    }
+
+    //Devuelve true o false según si detecta algún obstáculo entre el objetivo y él
+    bool IsTargetOnSight(Vector3 dirToTarget)
+    {
+        Debug.DrawRay(agent.transform.position + eyePositionOffset, dirToTarget, Color.bisque);
+        //Devuelve true (El jugador es visible) si el rayo que comprueba obstáculos no detecta nada
+        return !Physics.Raycast(agent.transform.position + eyePositionOffset, dirToTarget.normalized, dirToTarget.magnitude, obstacleLayers);
     }
 }
